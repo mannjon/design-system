@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Layers, Search } from 'lucide-react';
+import { Layers, Moon, Search, Sun } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,20 @@ export function SiteHeader({
 }) {
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
+  const [theme, setTheme] = React.useState<'dark' | 'light'>('dark');
+
+  React.useEffect(() => {
+    setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    try {
+      localStorage.setItem('ds-theme', next);
+    } catch {}
+    setTheme(next);
+  };
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,7 +75,16 @@ export function SiteHeader({
           ))}
         </nav>
 
-        <div className="relative ml-auto w-52 sm:w-64">
+        <button
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          className="text-muted-foreground hover:bg-accent hover:text-accent-foreground ml-auto flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
+        >
+          {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        </button>
+
+        <div className="relative w-52 sm:w-64">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
           <Input
             value={query}
