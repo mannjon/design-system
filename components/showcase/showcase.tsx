@@ -4,15 +4,10 @@ import * as React from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CATEGORIES } from '@/lib/registry';
 import { ComponentCard } from '@/components/showcase/component-card';
-import { SiteHeader, type SearchEntry } from '@/components/showcase/site-header';
-
-const INDEX: SearchEntry[] = CATEGORIES.flatMap((c) =>
-  c.components.map((k) => ({ id: k.id, name: k.name, categoryId: c.id, categoryName: c.name, keywords: k.keywords }))
-);
+import { SiteHeader } from '@/components/showcase/site-header';
 
 export default function Showcase() {
   const [openCats, setOpenCats] = React.useState<string[]>(['layout']);
-  const [flashId, setFlashId] = React.useState<string | null>(null);
 
   const openCategory = React.useCallback((categoryId: string) => {
     setOpenCats((prev) => (prev.includes(categoryId) ? prev : [...prev, categoryId]));
@@ -28,27 +23,9 @@ export default function Showcase() {
     [openCategory ]
   );
 
-  const pick = React.useCallback(
-    (entry: SearchEntry) => {
-      openCategory(entry.categoryId);
-      setFlashId(entry.id);
-      // Wait for the drawer to expand before scrolling to the card.
-      setTimeout(() => {
-        document.getElementById(entry.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 250);
-      setTimeout(() => setFlashId(null), 3600);
-    },
-    [openCategory]
-  );
-
   return (
     <div className="min-h-screen">
-      <SiteHeader
-        categories={CATEGORIES.map((c) => ({ id: c.id, name: c.name }))}
-        index={INDEX}
-        onNavigate={navigate}
-        onPick={pick}
-      />
+      <SiteHeader categories={CATEGORIES.map((c) => ({ id: c.id, name: c.name }))} onNavigate={navigate} />
 
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
         <div className="mb-10">
@@ -74,7 +51,7 @@ export default function Showcase() {
               <AccordionContent>
                 <div className="flex flex-col gap-6 pb-2">
                   {cat.components.map((k) => (
-                    <ComponentCard key={k.id} id={k.id} name={k.name} description={k.description} code={k.code} flash={flashId === k.id}>
+                    <ComponentCard key={k.id} id={k.id} name={k.name} description={k.description} code={k.code} flash={false}>
                       {k.demo}
                     </ComponentCard>
                   ))}

@@ -1,32 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { Layers, Moon, Search, Sun } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { Layers, Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-export type SearchEntry = {
-  id: string;
-  name: string;
-  categoryId: string;
-  categoryName: string;
-  keywords: string;
-};
 
 export function SiteHeader({
   categories,
-  index,
   onNavigate,
-  onPick,
 }: {
   categories: { id: string; name: string }[];
-  index: SearchEntry[];
   onNavigate: (categoryId: string) => void;
-  onPick: (entry: SearchEntry) => void;
 }) {
-  const [query, setQuery] = React.useState('');
-  const [open, setOpen] = React.useState(false);
   const [theme, setTheme] = React.useState<'dark' | 'light'>('dark');
 
   React.useEffect(() => {
@@ -42,13 +26,7 @@ export function SiteHeader({
     setTheme(next);
   };
 
-  const results = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return index
-      .filter((e) => e.name.toLowerCase().includes(q) || e.keywords.toLowerCase().includes(q) || e.categoryName.toLowerCase().includes(q))
-      .slice(0, 8);
-  }, [query, index]);
+  const isLight = theme === 'light';
 
   return (
     <header className="site-header sticky top-0 z-50 w-full bg-background">
@@ -76,59 +54,31 @@ export function SiteHeader({
         </nav>
 
         <button
+          type="button"
+          role="switch"
+          aria-checked={isLight}
           onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          className="text-muted-foreground hover:bg-accent hover:text-accent-foreground ml-auto flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
+          aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+          title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+          className="border-border bg-secondary relative ml-auto flex h-9 w-[72px] shrink-0 items-center rounded-full border px-1 transition-colors"
         >
-          {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
+          <span
+            className={cn(
+              'bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-full transition-transform',
+              isLight ? 'translate-x-9' : 'translate-x-0'
+            )}
+          >
+            {isLight ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </span>
+          <span
+            className={cn(
+              'text-muted-foreground pointer-events-none absolute flex items-center',
+              isLight ? 'left-2.5' : 'right-2.5'
+            )}
+          >
+            {isLight ? <Moon className="size-4" /> : <Sun className="size-4" />}
+          </span>
         </button>
-
-        <div className="relative w-52 sm:w-64">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setOpen(false);
-              if (e.key === 'Enter' && results.length > 0) {
-                onPick(results[0]);
-                setOpen(false);
-              }
-            }}
-            placeholder="Search components…"
-            className="pl-8"
-            aria-label="Search components"
-          />
-          {open && query.trim() !== '' && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-              <div className="bg-popover text-popover-foreground absolute top-full right-0 z-20 mt-2 w-72 overflow-hidden rounded-lg border shadow-lg">
-                {results.length === 0 ? (
-                  <p className="text-muted-foreground px-3 py-3 text-sm">No components match “{query}”.</p>
-                ) : (
-                  results.map((r) => (
-                    <button
-                      key={r.id}
-                      className="hover:bg-accent hover:text-accent-foreground flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm"
-                      onClick={() => {
-                        onPick(r);
-                        setOpen(false);
-                      }}
-                    >
-                      <span className="font-medium">{r.name}</span>
-                      <Badge variant="outline">{r.categoryName}</Badge>
-                    </button>
-                  ))
-                )}
-              </div>
-            </>
-          )}
-        </div>
       </div>
     </header>
   );
